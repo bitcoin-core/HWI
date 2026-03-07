@@ -14,3 +14,7 @@ class BitbuxClient(Device):
         """Proxy for get_network."""
         return self._call("get_network", *args)
 
+    def get_master_fingerprint(self, *args):
+        """Proxy for get_master_fingerprint."""
+        return self._call("get_master_fingerprint", *args)
+
