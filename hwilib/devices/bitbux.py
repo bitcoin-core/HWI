@@ -22,3 +22,7 @@ class BitbuxClient(Device):
         """Proxy for get_extended_pubkey."""
         return self._call("get_extended_pubkey", *args)
 
+    def sign_message(self, *args):
+        """Proxy for sign_message."""
+        return self._call("sign_message", *args)
+
