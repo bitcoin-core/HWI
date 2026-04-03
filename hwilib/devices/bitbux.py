@@ -30,3 +30,7 @@ class BitbuxClient(Device):
         """Proxy for sign_psbt."""
         return self._call("sign_psbt", *args)
 
+    def display_address(self, *args):
+        """Proxy for display_address."""
+        return self._call("display_address", *args)
+
