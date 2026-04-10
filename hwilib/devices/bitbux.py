@@ -34,3 +34,7 @@ class BitbuxClient(Device):
         """Proxy for display_address."""
         return self._call("display_address", *args)
 
+    def prompt_pin(self, *args):
+        """Proxy for prompt_pin."""
+        return self._call("prompt_pin", *args)
+
