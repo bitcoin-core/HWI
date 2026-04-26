@@ -42,3 +42,7 @@ class BitbuxClient(Device):
         """Proxy for wipe_device."""
         return self._call("wipe_device", *args)
 
+    def toggle_passphrase(self, *args):
+        """Proxy for toggle_passphrase."""
+        return self._call("toggle_passphrase", *args)
+
