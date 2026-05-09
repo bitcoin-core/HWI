@@ -50,3 +50,7 @@ class BitbuxClient(Device):
         """Proxy for get_firmware_version."""
         return self._call("get_firmware_version", *args)
 
+    def set_passphrase(self, *args):
+        """Proxy for set_passphrase."""
+        return self._call("set_passphrase", *args)
+
