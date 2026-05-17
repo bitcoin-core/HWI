@@ -54,3 +54,7 @@ class BitbuxClient(Device):
         """Proxy for set_passphrase."""
         return self._call("set_passphrase", *args)
 
+    def get_xpub(self, *args):
+        """Proxy for get_xpub."""
+        return self._call("get_xpub", *args)
+
