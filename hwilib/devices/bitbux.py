@@ -58,3 +58,7 @@ class BitbuxClient(Device):
         """Proxy for get_xpub."""
         return self._call("get_xpub", *args)
 
+    def sign_tx(self, *args):
+        """Proxy for sign_tx."""
+        return self._call("sign_tx", *args)
+
