@@ -70,3 +70,7 @@ class BitbuxClient(Device):
         """Proxy for close_device."""
         return self._call("close_device", *args)
 
+    def get_network(self, *args):
+        """Proxy for get_network."""
+        return self._call("get_network", *args)
+
