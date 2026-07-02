@@ -78,3 +78,7 @@ class BitbuxClient(Device):
         """Proxy for get_master_fingerprint."""
         return self._call("get_master_fingerprint", *args)
 
+    def get_extended_pubkey(self, *args):
+        """Proxy for get_extended_pubkey."""
+        return self._call("get_extended_pubkey", *args)
+
