@@ -86,3 +86,7 @@ class BitbuxClient(Device):
         """Proxy for sign_message."""
         return self._call("sign_message", *args)
 
+    def sign_psbt(self, *args):
+        """Proxy for sign_psbt."""
+        return self._call("sign_psbt", *args)
+
