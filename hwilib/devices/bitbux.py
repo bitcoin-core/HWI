@@ -106,3 +106,7 @@ class BitbuxClient(Device):
         """Proxy for toggle_passphrase."""
         return self._call("toggle_passphrase", *args)
 
+    def get_firmware_version(self, *args):
+        """Proxy for get_firmware_version."""
+        return self._call("get_firmware_version", *args)
+
