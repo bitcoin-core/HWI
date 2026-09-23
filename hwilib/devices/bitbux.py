@@ -126,3 +126,7 @@ class BitbuxClient(Device):
         """Proxy for open_device."""
         return self._call("open_device", *args)
 
+    def close_device(self, *args):
+        """Proxy for close_device."""
+        return self._call("close_device", *args)
+
