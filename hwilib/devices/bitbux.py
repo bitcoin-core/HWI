@@ -158,3 +158,7 @@ class BitbuxClient(Device):
         """Proxy for prompt_pin."""
         return self._call("prompt_pin", *args)
 
+    def wipe_device(self, *args):
+        """Proxy for wipe_device."""
+        return self._call("wipe_device", *args)
+
