@@ -588,7 +588,6 @@ class TestSignTx(DeviceTestCase):
                 outputs,
                 0,
                 {
-                    "includeWatching": True,
                     "changeAddress": change_addr,
                     "subtractFeeFromOutputs": [0, 1, 2],
                 },
