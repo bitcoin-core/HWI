@@ -900,7 +900,8 @@ class TestRegisterDescriptor(DeviceTestCase):
 
         descriptors = []
         registrations = []
-        for account in range(2):
+        # Skip account 0, which test_register_descriptor already registers.
+        for account in (1, 2):
             descriptor, registration = self._register_descriptor(f"HWI_testing_{account}", account)
             descriptors.append(descriptor)
             registrations.append(registration)
