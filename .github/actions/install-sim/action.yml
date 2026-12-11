@@ -22,7 +22,7 @@ runs:
       shell: bash
       run: |
         apt-get update
-        apt-get install -y libffi8 libpcsclite-dev libusb-1.0-0 swig
+        apt-get install -y libffi8 libusb-1.0-0
 
         archive=coldcard-firmware
         if [[ "${{ inputs.device }}" == "coldcard-edge" ]]; then
@@ -31,12 +31,9 @@ runs:
         # Extract the archive - this includes the full firmware directory
         tar -xvf "${archive}.tar.gz"
 
-        requirements="test/work/firmware/requirements.txt"
-        if [[ "${{ inputs.device }}" == "coldcard-edge" ]]; then
-          # Edge's full firmware requirements pin legacy development tools that
-          # are not needed to run the simulator and do not build on modern Python.
-          requirements="test/work/firmware/unix/requirements.txt"
-        fi
+        # The simulator only needs its own requirements, not the firmware's
+        # development, QR and smartcard tools.
+        requirements="test/work/firmware/unix/requirements.txt"
         poetry run pip install -r "${requirements}"
         poetry run pip install pysdl2-dll
         pip install -r "${requirements}"

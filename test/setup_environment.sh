@@ -145,8 +145,7 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
     do_coldcard_firmware() {
         local coldcard_version="$1"
         local coldcard_dir="$2"
-        local coldcard_requirements="$3"
-        local coldcard_multisig_patch="$4"
+        local coldcard_multisig_patch="$3"
         # Silence warnings from newer GCC versions that MicroPython's -Werror
         # turns into errors. Like the firmware README, pass the flags to both
         # MicroPython makefiles through CFLAGS_EXTRA. GCC ignores unknown -Wno-
@@ -173,8 +172,10 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
         git apply "../../data/${coldcard_multisig_patch}"
 
         # Build the simulator. This is cached, but it is also fast
-        poetry run pip install -r "${coldcard_requirements}"
-        pip install -r "${coldcard_requirements}"
+        # The simulator only needs its own requirements. The top-level ones
+        # add development, QR and smartcard tools that build from source.
+        poetry run pip install -r unix/requirements.txt
+        pip install -r unix/requirements.txt
         cd unix
         if [ "$coldcard_setup_needed" == true ] ; then
             pushd ../external/micropython/mpy-cross/
@@ -192,10 +193,10 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
     }
 
     if [[ -n ${build_coldcard} ]]; then
-        do_coldcard_firmware "${COLDCARD_VERSION}" firmware requirements.txt coldcard-multisig.patch
+        do_coldcard_firmware "${COLDCARD_VERSION}" firmware coldcard-multisig.patch
     fi
     if [[ -n ${build_coldcard_edge} ]]; then
-        do_coldcard_firmware "${COLDCARD_EDGE_VERSION}" firmware unix/requirements.txt coldcard-edge-multisig.patch
+        do_coldcard_firmware "${COLDCARD_EDGE_VERSION}" firmware coldcard-edge-multisig.patch
     fi
 fi
 
