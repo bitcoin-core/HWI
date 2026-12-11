@@ -178,6 +178,9 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
         pip install -r unix/requirements.txt
         cd unix
         if [ "$coldcard_setup_needed" == true ] ; then
+            # Keep GCC 14 and newer from dropping stores before nlr_jump's
+            # assembly, which crashes the simulator.
+            git -C ../external/micropython apply ../../../../data/coldcard-micropython-nlr.patch
             pushd ../external/micropython/mpy-cross/
             make
             popd

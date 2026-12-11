@@ -1,0 +1,19 @@
+Backport the x86-64 part of MicroPython commit 35f3f0a87d
+("py/nlr: Add "memory" to asm clobbers list in nlr_jump").
+
+GCC 14 and newer otherwise drop the stores that nlr_jump makes before its
+assembly, so the Coldcard simulator crashes on its first exception.
+
+diff --git a/py/nlrx64.c b/py/nlrx64.c
+index eb39dadce..fcb9a84bf 100644
+--- a/py/nlrx64.c
++++ b/py/nlrx64.c
+@@ -105,7 +105,7 @@ NORETURN void nlr_jump(void *val) {
+         "ret                        \n" // return
+         :                           // output operands
+         : "r" (top)                 // input operands
+-        :                           // clobbered registers
++        : "memory"                  // clobbered registers
+         );
+ 
+     MP_UNREACHABLE
