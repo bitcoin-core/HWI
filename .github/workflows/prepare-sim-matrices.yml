@@ -27,7 +27,7 @@ on:
 jobs:
   prepare:
     name: Prepare sim matrices
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     outputs:
       trezor: ${{ steps.gen.outputs.trezor }}
       coldcard: ${{ steps.gen.outputs.coldcard }}

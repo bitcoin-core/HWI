@@ -5,18 +5,18 @@ on:
       runs-on:
         required: false
         type: string
-        default: ubuntu-latest
+        default: ubuntu-26.04
 
 jobs:
   build:
     name: Build Bitcoin App
     runs-on: ${{ inputs.runs-on }}
-    # app-bitcoin v2.5.0 targets SDK v26.5.0, provided by builder 5.3.17.
-    container: ghcr.io/ledgerhq/ledger-app-builder/ledger-app-builder:5.3.17
+    # app-bitcoin v2.6.0 targets SDK v27.1.7, provided by builder 5.5.4.
+    container: ghcr.io/ledgerhq/ledger-app-builder/ledger-app-builder:5.5.4
     steps:
       - run: |
-          # Pin to v2.5.0
-          git clone --branch 2.5.0 --depth 1 https://github.com/LedgerHQ/app-bitcoin.git
+          # Pin to v2.6.0
+          git clone --branch 2.6.0 --depth 1 https://github.com/LedgerHQ/app-bitcoin.git
           cd app-bitcoin
           make DEBUG=1 COIN=bitcoin_testnet BOLOS_SDK=$NANOX_SDK
       - uses: actions/upload-artifact@v7

@@ -73,11 +73,11 @@ TREZOR_VERSION="core/v2.9.6"
 BITBOX01_VERSION="v7.1.0"
 BITBOX02_VERSION="firmware/v9.24.0"
 KEEPKEY_VERSION="v7.10.0"
-SPECULOS_VERSION="ed952a54801f59a71399462b5422976d84c817bb"  # Requires Python >=3.10 (v0.25.11+)
+SPECULOS_VERSION="v0.27.4"  # Requires Python >=3.10 (v0.25.11+); v0.27.6+ requires >=3.11
 JADE_VERSION="1.0.36"
 
-COLDCARD_VERSION="2026-07-31T0519-v5.6.0"
-COLDCARD_EDGE_VERSION="2026-07-31T1609-v6.6.0X"
+COLDCARD_VERSION="2026-09-30T2026-v5.6.3"
+COLDCARD_EDGE_VERSION="2026-11-17T1904-v6.6.2X"
 
 if [[ -n ${build_trezor_1} || -n ${build_trezor_t} ]]; then
     # Clone trezor-firmware if it doesn't exist, or update it if it does
@@ -145,8 +145,12 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
     do_coldcard_firmware() {
         local coldcard_version="$1"
         local coldcard_dir="$2"
-        local coldcard_requirements="$3"
-        local coldcard_multisig_patch="$4"
+        local coldcard_multisig_patch="$3"
+        # Silence warnings from newer GCC versions that MicroPython's -Werror
+        # turns into errors. Like the firmware README, pass the flags to both
+        # MicroPython makefiles through CFLAGS_EXTRA. GCC ignores unknown -Wno-
+        # options.
+        local -x CFLAGS_EXTRA="-Wno-dangling-pointer -Wno-enum-int-mismatch -Wno-unterminated-string-initialization"
 
         # Clone coldcard firmware if it doesn't exist, or update it if it does
         coldcard_setup_needed=false
@@ -168,14 +172,15 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
         git apply "../../data/${coldcard_multisig_patch}"
 
         # Build the simulator. This is cached, but it is also fast
-        poetry run pip install -r "${coldcard_requirements}"
-        pip install -r "${coldcard_requirements}"
+        # The simulator only needs its own requirements. The top-level ones
+        # add development, QR and smartcard tools that build from source.
+        poetry run pip install -r unix/requirements.txt
+        pip install -r unix/requirements.txt
         cd unix
         if [ "$coldcard_setup_needed" == true ] ; then
-            pushd ../external/micropython
-            # Do not treat new warnings from Ubuntu 24.04's compiler as errors.
-            git apply ../../ubuntu24_mpy.patch
-            popd
+            # Keep GCC 14 and newer from dropping stores before nlr_jump's
+            # assembly, which crashes the simulator.
+            git -C ../external/micropython apply ../../../../data/coldcard-micropython-nlr.patch
             pushd ../external/micropython/mpy-cross/
             make
             popd
@@ -191,10 +196,10 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
     }
 
     if [[ -n ${build_coldcard} ]]; then
-        do_coldcard_firmware "${COLDCARD_VERSION}" firmware requirements.txt coldcard-multisig.patch
+        do_coldcard_firmware "${COLDCARD_VERSION}" firmware coldcard-multisig.patch
     fi
     if [[ -n ${build_coldcard_edge} ]]; then
-        do_coldcard_firmware "${COLDCARD_EDGE_VERSION}" firmware unix/requirements.txt coldcard-edge-multisig.patch
+        do_coldcard_firmware "${COLDCARD_EDGE_VERSION}" firmware coldcard-edge-multisig.patch
     fi
 fi
 
@@ -222,7 +227,7 @@ if [[ -n ${build_bitbox01} ]]; then
 
     # Build the simulator. This is cached, but it is also fast
     mkdir -p build && cd build
-    cmake .. -DBUILD_TYPE=simulator -DCMAKE_C_FLAGS="-Wno-format-truncation -Wno-array-parameter"
+    cmake .. -DBUILD_TYPE=simulator -DCMAKE_C_FLAGS="-Wno-format-truncation -Wno-array-parameter" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
     make
     cd ../..
 fi
@@ -274,7 +279,7 @@ if [[ -n ${build_keepkey} ]]; then
     make
     cd ../../../
     export PATH=$PATH:`pwd`/nanopb/generator
-    cmake -C cmake/caches/emulator.cmake . -DNANOPB_DIR=nanopb/ -DPROTOC_BINARY=/usr/local/bin/protoc
+    cmake -C cmake/caches/emulator.cmake . -DNANOPB_DIR=nanopb/ -DPROTOC_BINARY=/usr/local/bin/protoc -DCMAKE_POLICY_VERSION_MINIMUM=3.5
     make
     # Delete any emulator.img file
     find . -name "emulator.img" -exec rm {} \;

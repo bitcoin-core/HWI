@@ -5,7 +5,7 @@ on:
       runs-on:
         required: false
         type: string
-        default: ubuntu-latest
+        default: ubuntu-26.04
 
 jobs:
   build:

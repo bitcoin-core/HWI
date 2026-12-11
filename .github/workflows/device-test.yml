@@ -8,7 +8,7 @@ on:
       runs-on:
         required: false
         type: string
-        default: ubuntu-latest
+        default: ubuntu-26.04
       python_versions:
         required: false
         type: string
@@ -32,9 +32,20 @@ jobs:
           - {script: 'Wheel'}
           - {script: 'Sdist'}
           - {script: 'Bindist'}
-    container: python:${{ matrix.python-version }}
+    # Match the runner that builds the simulators, so they find the same glibc.
+    container: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
     steps:
+      # Install what checkout and setup-python's CPython build need, which
+      # links to libffi (ctypes) and libsqlite3 from the system.
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git libffi8 libsqlite3-0
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
       - name: run test
         if: ${{ matrix.test.interface }}
         uses: ./.github/actions/test-device
