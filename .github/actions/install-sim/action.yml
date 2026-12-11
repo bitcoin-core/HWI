@@ -22,7 +22,7 @@ runs:
       shell: bash
       run: |
         apt-get update
-        apt-get install -y libpcsclite-dev libusb-1.0-0 swig
+        apt-get install -y libffi8 libpcsclite-dev libusb-1.0-0 swig
 
         archive=coldcard-firmware
         if [[ "${{ inputs.device }}" == "coldcard-edge" ]]; then
@@ -67,7 +67,11 @@ runs:
       shell: bash
       run: |
         apt-get update
-        apt-get install -y libusb-1.0-0 qemu-user-static gcc-arm-linux-gnueabihf libsdl2-image-dev libvncserver-dev
+        # Installing Speculos builds its launcher, and pygame where it has no wheel.
+        apt-get install -y build-essential libusb-1.0-0 qemu-user gcc-arm-linux-gnueabihf libsdl2-image-dev libvncserver-dev
+        # Speculos runs qemu-arm-static. Ubuntu no longer has qemu-user-static,
+        # but qemu-user's binaries are static.
+        ln -s /usr/bin/qemu-arm /usr/local/bin/qemu-arm-static
         tar -xvf speculos.tar.gz
         poetry run pip install -e test/work/speculos
         pip install -e test/work/speculos
