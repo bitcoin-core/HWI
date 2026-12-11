@@ -63,8 +63,11 @@ jobs:
           tags: build-wine-container
           load: true
 
+      # Docker 29.4.2 on ubuntu-26.04 blocks socketcall(2), which 32-bit Wine
+      # needs: https://github.com/actions/runner-images/issues/14790
       - run: >
           docker run --rm \
+            --security-opt seccomp=unconfined \
             --volume ${{ github.workspace }}:${{ github.workspace }} \
             --workdir ${{ github.workspace }} \
             build-wine-container bash -c "
