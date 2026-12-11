@@ -76,8 +76,8 @@ KEEPKEY_VERSION="v7.10.0"
 SPECULOS_VERSION="ed952a54801f59a71399462b5422976d84c817bb"  # Requires Python >=3.10 (v0.25.11+)
 JADE_VERSION="1.0.36"
 
-COLDCARD_VERSION="2026-07-31T0519-v5.6.0"
-COLDCARD_EDGE_VERSION="2026-07-31T1609-v6.6.0X"
+COLDCARD_VERSION="2026-09-30T2026-v5.6.3"
+COLDCARD_EDGE_VERSION="2026-11-17T1904-v6.6.2X"
 
 if [[ -n ${build_trezor_1} || -n ${build_trezor_t} ]]; then
     # Clone trezor-firmware if it doesn't exist, or update it if it does
@@ -147,6 +147,11 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
         local coldcard_dir="$2"
         local coldcard_requirements="$3"
         local coldcard_multisig_patch="$4"
+        # Silence warnings from newer GCC versions that MicroPython's -Werror
+        # turns into errors. Like the firmware README, pass the flags to both
+        # MicroPython makefiles through CFLAGS_EXTRA. GCC ignores unknown -Wno-
+        # options.
+        local -x CFLAGS_EXTRA="-Wno-dangling-pointer -Wno-enum-int-mismatch -Wno-unterminated-string-initialization"
 
         # Clone coldcard firmware if it doesn't exist, or update it if it does
         coldcard_setup_needed=false
@@ -172,10 +177,6 @@ if [[ -n ${build_coldcard} || -n ${build_coldcard_edge} ]]; then
         pip install -r "${coldcard_requirements}"
         cd unix
         if [ "$coldcard_setup_needed" == true ] ; then
-            pushd ../external/micropython
-            # Do not treat new warnings from Ubuntu 24.04's compiler as errors.
-            git apply ../../ubuntu24_mpy.patch
-            popd
             pushd ../external/micropython/mpy-cross/
             make
             popd
