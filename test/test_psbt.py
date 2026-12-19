@@ -2,6 +2,7 @@
 
 from hwilib.psbt import PSBT
 from hwilib.errors import PSBTSerializationError
+import base64
 import json
 import os
 import unittest
@@ -27,6 +28,15 @@ class TestPSBT(unittest.TestCase):
                 psbt.deserialize(valid)
                 serd = psbt.serialize()
                 self.assertEqual(valid, serd)
+
+    def test_extra_data_after_psbt(self):
+        for valid in self.data['valid']:
+            raw = base64.b64decode(valid)
+            for tail in (b"\x00", b"\x01\x02\x03\x04"):
+                with self.subTest(valid=valid, tail=tail):
+                    with self.assertRaises(PSBTSerializationError):
+                        psbt = PSBT()
+                        psbt.deserialize(base64.b64encode(raw + tail).decode())
 
     def test_lock_time(self):
         for valid, lock_time in self.data['locktimes']:

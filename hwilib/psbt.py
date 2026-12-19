@@ -1028,6 +1028,10 @@ class PSBT(object):
         if len(self.outputs) != output_count:
             raise PSBTSerializationError("Outputs provided does not match the number of outputs in transaction")
 
+        # Reject any bytes after the last output map, like Bitcoin Core does
+        if f.read(1):
+            raise PSBTSerializationError("Extra data after PSBT")
+
         self.cache_unsigned_tx_pieces()
 
     def serialize(self) -> str:
