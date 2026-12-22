@@ -20,6 +20,18 @@ class TestPSBT(unittest.TestCase):
                     psbt = PSBT()
                     psbt.deserialize(invalid)
 
+    def test_declared_length_exceeds_data(self):
+        # Values whose declared length is far beyond the packet data, and a
+        # declared length of 1 with no data after it.
+        for invalid in (
+            "cHNidP8BAP8AAAAAAAABAA==",  # value length 2**48
+            "cHNidP8BAP///////////w==",  # value length 2**64 - 1
+            "cHNidP8BAAE=",  # value length 1, no value byte
+        ):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(PSBTSerializationError):
+                    PSBT().deserialize(invalid)
+
     def test_valid_psbt(self):
         for valid in self.data['valid']:
             with self.subTest(valid=valid):

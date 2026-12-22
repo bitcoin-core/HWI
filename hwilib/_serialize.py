@@ -22,6 +22,8 @@ from typing import (
 )
 from typing_extensions import Protocol
 
+from .errors import PSBTSerializationError
+
 class Readable(Protocol):
     def read(self, n: int = -1) -> bytes:
         ...
@@ -78,7 +80,13 @@ def deser_string(f: Readable) -> bytes:
     :returns: The byte string that was serialized
     """
     nit = deser_compact_size(f)
-    return f.read(nit)
+    try:
+        data = f.read(nit)
+    except (MemoryError, OverflowError):
+        raise PSBTSerializationError("Declared length exceeds the available data")
+    if len(data) != nit:
+        raise PSBTSerializationError("Declared length exceeds the available data")
+    return data
 
 def ser_string(s: bytes) -> bytes:
     """
